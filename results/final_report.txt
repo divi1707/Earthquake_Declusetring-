@@ -1,0 +1,135 @@
+==============================================================================
+EARTHQUAKE DECLUSTERING USING SUPERVISED MACHINE LEARNING
+Western-Central Himalayan Region and Adjoining Areas
+==============================================================================
+Report generated : 2026-12-22 10:18:52
+Study region     : 26.0-34.0 N, 75.0-86.0 E
+Time window      : 2000-2025, M >= 3.0
+Data source      : USGS ComCat
+Software         : Python 3.12.3, numpy 2.5.4, pandas 3.0.6, scikit-learn 1.9.1, matplotlib 3.11.2
+
+1. DATA
+-------
+Source file                 : Area_B_Earthquake_Catalogue_M3.csv
+Records read                : 1342
+Records after cleaning      : 1342
+Records removed             : 0
+Time span                   : 2000-01-16 12:00:59.110000 -> 2025-12-14 07:09:44.968000
+Magnitude range             : 3.20 - 7.80
+
+2. MAGNITUDE STATISTICS
+-----------------------
+Maximum-curvature Mc        : 4.20
+Selected Mc                 : 4.20  (lowest Mc with R >= 90% (95% level not reached))
+Goodness-of-fit R           : 90.9 %
+b-value (MLE)               : 1.027 +/- 0.031
+a-value                     : 7.245
+Reference magnitude m0      : 4.15
+Note: m0 is the lower edge of the first complete magnitude bin (Mc - bin/2),
+      never below the catalogue cut-off; M >= 3.0 is not assumed to be m0.
+
+3. ETAS MODEL
+-------------
+Model                       : 2-D ETAS, 8 parameters, Zhuang-normalised Omori-Utsu temporal kernel and power-law spatial kernel with magnitude-dependent scale length
+Background model            : spatially varying background estimated once by a Gaussian kernel density estimate of the epicentres and held fixed
+Events used                 : 854
+Log-likelihood              : -11407.182
+AIC                         : 22830.364
+Branching ratio             : 0.970
+
+parameter       estimate      std. error  unit
+mu              0.039464        0.002330  events/day (whole region)
+A               0.416528        0.063290  -
+alpha           1.348878        0.065800  -
+c               0.010649        0.003080  days
+p               1.072874        0.015495  -
+D               9.726510        1.534337  km
+q               2.509222        0.298376  -
+gamma           0.686030        0.127365  -
+NOTE: The fit is close to a parameter bound (branching ratio at its upper bound). The data do not identify the asymptotic branching ratio: see the profile likelihood.  Hessian standard errors ignore the constraint and are unreliable.
+
+4. SYNTHETIC CATALOGUES
+-----------------------
+Catalogues simulated        : 200
+Training / testing          : 100 / 100
+Mean events per catalogue   : 891.5
+Range of catalogue sizes    : 618 - 1697
+Mean triggered fraction     : 0.574
+Real catalogue size         : 1342
+
+5. RANDOM FOREST CLASSIFIER
+---------------------------
+NND features                : 10 neighbours x 3 + 1 magnitude-difference feature (31 predictors)
+Fractal dimension df        : 1.462
+Weight w in eta             : 1.0
+Training events             : 89366
+Testing events              : 88726
+Trees in the forest         : 100
+
+metric                      training     testing
+accuracy                      0.9565      0.8909
+precision                     0.9841      0.9353
+recall                        0.9405      0.8722
+f1                            0.9619      0.9027
+trees                            100
+Per-catalogue accuracy      : 0.8911 +/- 0.0139 over 100 catalogues
+Confusion matrix (testing)  :
+    true background : 34177 correct, 3102 misclassified
+    true triggered  : 44873 correct, 6574 misclassified
+Most important features     : log10_eta1 (0.320), log10_eta2 (0.150), log10_R1 (0.130), log10_T1 (0.105), dMag (0.038)
+
+6. DECLUSTERED REAL CATALOGUE
+-----------------------------
+Events classified           : 854
+Background earthquakes      : 404 (47.31 %)
+Triggered earthquakes       : 450 (52.69 %)
+Below m0 (not classified)   : 488
+
+7. COMPARISON OF METHODS
+------------------------
+method                                  background   triggered     b(bg)   b(trig)
+Supervised ML (Random Forest)                  404         450     1.068     0.993
+Nearest-neighbour distance (threshold)         500         354     1.051     0.995
+Stochastic declustering (ETAS)                 388         466     1.067     0.996
+
+Agreement ml_vs_nnd   : 88.3 %   Cohen's kappa = 0.768
+Agreement ml_vs_sd    : 89.7 %   Cohen's kappa = 0.793
+Agreement nnd_vs_sd   : 84.5 %   Cohen's kappa = 0.696
+NND threshold log10(eta)    : -2.804
+
+8. VALIDATION
+-------------
+Known-label performance on the held-out synthetic catalogues:
+method                    accuracy  precision   recall       F1
+ML                          0.8909     0.9353   0.8722   0.9027
+NND                         0.8028     0.9834   0.6712   0.7978
+Stochastic                  0.8639     0.8895   0.8738   0.8816
+
+Poisson tests of the real background catalogues (p-values):
+method                          KS  Brown-Zhao
+ML                          0.1012      0.8499
+NND                         0.0085      0.6040
+Stochastic                  0.5521      0.7561
+
+A p-value above the significance level means the Poisson null hypothesis is not
+rejected.
+
+9. LIMITATIONS
+--------------
+* Accuracy is measured on synthetic catalogues from the fitted model.  The real catalogue has no true labels.
+* The branching ratio is at its limit (0.97) because the data do not constrain it.  The ratio inside the 26-year window is about 0.61.
+* The real background share depends on the background bandwidth: 43-51 % for 60-15 km (see results/sensitivity).
+* Mc may be higher than 4.2, because b keeps rising with Mc.
+
+10. REFERENCES
+--------------
+* Shcherbakov, R. and Kothari, S. (2025). Earthquake Declustering Using Supervised Machine Learning. Bulletin of the Seismological Society of America, 115(4), 1627. doi:10.1785/0120250004; arXiv:2504.08052; code: github.com/rshcherb/SMLdecluster
+* Baiesi, M. and Paczuski, M. (2004). Scale-free networks of earthquakes and aftershocks. Physical Review E, 69, 066106.
+* Zaliapin, I. and Ben-Zion, Y. (2020). Earthquake declustering using the nearest-neighbour approach in space-time-magnitude domain. JGR Solid Earth, 125, e2018JB017120.
+* Zhuang, J., Ogata, Y. and Vere-Jones, D. (2002). Stochastic declustering of space-time earthquake occurrences. JASA, 97, 369-380.
+* Ogata, Y. (1988). Statistical models for earthquake occurrences and residual analysis for point processes. JASA, 83, 9-27.
+* Wiemer, S. and Wyss, M. (2000). Minimum magnitude of completeness in earthquake catalogs: Examples from Alaska, the western United States, and Japan. BSSA, 90, 859-869.
+* Aki, K. (1965). Maximum likelihood estimate of b in the formula log N = a - bM and its confidence limits. Bull. Earthquake Res. Inst., 43, 237-239.
+* Shi, Y. and Bolt, B. A. (1982). The standard error of the magnitude-frequency b value. BSSA, 72, 1677-1687.
+* Brown, T. J. and Zhao, L. (2002). A test for independence of a marked point process. Technical report, University of California, Berkeley.
+* Luen, B. and Stark, P. B. (2012). Poisson tests of declustered catalogues. Geophysical Journal International, 189, 691-700.

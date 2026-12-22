@@ -1,0 +1,18 @@
+{
+  "mc": 4.2,
+  "bandwidth_km": 60.0,
+  "cap": 0.97,
+  "seed_offset": 0,
+  "events": 854,
+  "b_value": 1.0269340113671988,
+  "n": 0.9696747103734474,
+  "p": 1.0781543174822887,
+  "accuracy": 0.9078194995811633,
+  "f1": 0.9206325978112032,
+  "balanced_accuracy": 0.9100257931887115,
+  "real_background_fraction_rf": 0.4262295081967213,
+  "real_background_fraction_etas": 0.3914461582184553,
+  "rf_vs_etas_agreement": 0.8770491803278688,
+  "rf_vs_etas_kappa": 0.7452976498190639,
+  "main_model_on_this_generator_accuracy": 0.8992849425161769
+}

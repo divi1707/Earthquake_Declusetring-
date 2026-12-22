@@ -1,0 +1,12 @@
+{
+  "n_total_events": 1342,
+  "n_classified_events": 854,
+  "n_background": 404,
+  "n_triggered": 450,
+  "n_below_reference_magnitude": 488,
+  "background_percent": 47.30679156908665,
+  "triggered_percent": 52.69320843091335,
+  "reference_magnitude_m0": 4.15,
+  "classification_rule": "Random Forest probability of 'triggered' >= 0.5",
+  "classifier": "models/random_forest_model.joblib"
+}

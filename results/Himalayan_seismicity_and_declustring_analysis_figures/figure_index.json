@@ -1,0 +1,45 @@
+{
+  "figures": {
+    "figure_01_seismicity_map": [
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_01_seismicity_map.png",
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_01_seismicity_map.pdf"
+    ],
+    "figure_02_nnd_distributions": [
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_02_nnd_distributions.png",
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_02_nnd_distributions.pdf"
+    ],
+    "figure_03_background_aftershock_separation": [
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_03_background_aftershock_separation.png",
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_03_background_aftershock_separation.pdf"
+    ],
+    "figure_04_synthetic_comparison": [
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_04_synthetic_comparison.png",
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_04_synthetic_comparison.pdf"
+    ],
+    "figure_05_declustering_comparison": [
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_05_declustering_comparison.png",
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_05_declustering_comparison.pdf"
+    ],
+    "figure_06_cumulative_rates": [
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_06_cumulative_rates.png",
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_06_cumulative_rates.pdf"
+    ],
+    "figure_07_spacetime_evolution": [
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_07_spacetime_evolution.png",
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_07_spacetime_evolution.pdf"
+    ],
+    "figure_08_frequency_magnitude": [
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_08_frequency_magnitude.png",
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_08_frequency_magnitude.pdf"
+    ],
+    "figure_09_statistical_validation": [
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_09_statistical_validation.png",
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_09_statistical_validation.pdf"
+    ],
+    "figure_10_branching_ratio_profile": [
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_10_branching_ratio_profile.png",
+      "figures/Himalayan_seismicity_and_declustring_analysis_figures/figure_10_branching_ratio_profile.pdf"
+    ]
+  },
+  "failed": []
+}
