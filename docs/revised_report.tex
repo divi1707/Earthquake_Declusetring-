@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,float,caption,hyperref}
+\title{Earthquake Declustering Using Supervised Machine Learning and\\Statistical Analysis: Application to the Area B Catalogue, 2000--2025\\[4pt]\large Revised report}
+\author{Bharat Singh, Divyansh Ghunawat, Geet Sabale, Maloth Rahul,\\Moken Lollen, Pankaj Kumar and Vidit Arya\\[3pt]\small Department of Earth Sciences, IIT Roorkee\\Fundamentals of AIML (ESC-351), presented to Prof.\ Simanchal Padhy}
+\date{December 2026 (supersedes the report of 2 December 2026)}
+\sloppy\begin{document}\maketitle
+\begin{abstract}
+We apply the supervised declustering approach of Shcherbakov and Kothari (2025) to the Area B catalogue (1\,342 earthquakes, 2000--2025). Mc is 4.20 (goodness of fit 90.9\,\%, $b=1.027\pm0.031$), leaving 854 events. An eight-parameter ETAS model is fitted, 200 labelled synthetic catalogues are simulated, ten-neighbour nearest-neighbour features (31 predictors) are extracted, and a Random Forest is trained on 100 catalogues and tested on 100 others. On the held-out catalogues its accuracy is 0.891 (balanced 0.895, F1 0.903; majority baseline 0.580), against 0.864 for ETAS stochastic declustering and 0.803 for threshold nearest-neighbour. These are accuracies inside the fitted model, not on real data, which carry no labels. On the real catalogue the three methods (forest, ETAS, NND) label 47\,\%, 45\,\% and 59\,\% of events as background; the Random Forest share varies between 43\,\% and 51\,\% when the background bandwidth is changed. We found and corrected several errors in the first version, which changed the main results (accuracy 0.941, 30\,\% background, 716 events). The ETAS branching ratio sits at its cap because the data do not constrain it, as the profile likelihood shows. On catalogues from 14 ETAS generators with different parameters the forest has a balanced accuracy of 0.85--0.96, but a simple ETAS rule with the same fitted parameters is equally accurate. The forest reproduces ETAS declustering and does not improve on it.
+\end{abstract}
+
+\section{Corrections to the earlier report}
+\begin{tabular}{@{}p{0.45\textwidth}p{0.45\textwidth}@{}}\toprule
+Problem found & Correction\\\midrule
+Real events used neighbours from all 1\,342 events, the forest was trained on $M\ge m_0$ catalogues & Neighbours searched among $M\ge m_0$ only\\
+Magnitude bins were offset by half a bin: $b$ from 583 events while $m_0$ assumed 716 & Bins centred on reported magnitudes; Mc 4.30$\to$4.20, 854 events\\
+Synthetic background uniform; ETAS fit used a smoothed density & One exact truncated-Gaussian KDE shared by fit and simulator\\
+Synthetic magnitudes continuous; real are on a 0.1 grid & Simulated magnitudes on the 0.1 grid\\
+First event copied features of a later event; short-history events treated differently in training and inference & No borrowing; one rule for all events\\
+NND threshold of the real catalogue reused on test catalogues & Threshold estimated per test catalogue\\
+Magnitude exponent of $\eta$ was $-0.5\,b\,m$ & $-b\,m$, as in Eq.~1 of the paper; half of it in $T$ and half in $R$\\
+Plain stratified cross-validation across events & Cross-validation grouped by catalogue\\\bottomrule\end{tabular}
+
+\section{Data and methods}
+Catalogue, study region ($26$--$34^\circ$N, $75$--$86^\circ$E) and pipeline are as in the first report, apart from the corrections above: magnitude completeness by goodness-of-fit scan, Aki--Utsu $b$-value, ETAS maximum likelihood with a fixed 30\,km kernel-density background, branching simulation with generation labels (rank 1 = background), nearest-neighbour features $\log_{10}\eta_n,\log_{10}T_n,\log_{10}R_n$ ($n=1\ldots10$) and $\Delta M$, with $\eta=t\,r^{d_f}10^{-bm}$, $T=t\,10^{-bm/2}$ and $R=r^{d_f}10^{-bm/2}$, a Random Forest (100 trees), threshold NND and ETAS stochastic declustering. $m_0=\mathrm{Mc}-\Delta m/2=4.15$.
+
+\section{Completeness and $b$-value}
+Maximum curvature gives 4.20; the goodness of fit reaches 90.87\,\% there (the 95\,\% level is never reached), so we take Mc $=4.20$. $b=\log_{10}e/(\bar M-(\mathrm{Mc}-\Delta m/2))=1.027\pm0.031$ from 854 events. $b$ is not stable: it is 1.16 at Mc $=4.4$ and 1.27 at 4.6, so 4.20 may be too low. Mc $=4.4$ is therefore run as a full sensitivity case (Table~\ref{tab:sens}).
+
+\section{ETAS fit and the branching ratio}
+Parameters: $\mu=0.0395$\,d$^{-1}$, $A=0.417$, $\alpha=1.349$, $c=0.0106$\,d, $p=1.073$, $D=9.73$\,km, $q=2.51$, $\gamma=0.686$; $\log L=-11407.2$. The branching ratio $n=A\beta/(\beta-\alpha)=0.9697$ is the imposed cap of 0.97.
+
+The two starting points of the fit reach the same optimum, and $\sum_j\varphi_j=373.33$ equals $\mu T\int u=373.32$, as the likelihood requires. The branching ratio is at its cap because the data do not constrain it. With $p\approx1.07$ only 63\,\% of the Omori kernel falls within the 26-year window, so $n$ is largely an extrapolation. The profile likelihood (Fig.~\ref{fig:prof}) rises by only 6.7 units at $n=0.7$ and falls by 2.0 units between $n=0.97$ and $n=2.0$ (an unconstrained refit gives $n\approx1.8$). The 95\,\% interval is therefore bounded below (about 0.95) but not above. The quantity the data do constrain is the ratio within the window, 0.55--0.66 over the profile (0.61 at the cap). The Hessian errors ignore the constraint and are unreliable for $A$ and $n$. The asymptotic size $\mu T/(1-n)=12\,311$ is not comparable with a 26-year catalogue; the model's window compensator is 843.8 against 854 observed, and simulated catalogues average 892 events (range 618--1697).
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{figure_10_branching_ratio_profile.png}\caption{Profile likelihood of the branching ratio.}\label{fig:prof}\end{figure}
+
+\section{Synthetic catalogues and features}
+Simulated catalogues use the same density, boundaries and 0.1 magnitude grid as the fit; descendants of events outside the region are dropped, matching the conditioning of the likelihood. Mean triggered fraction 0.574. Features are computed identically for synthetic and real events (verified against a brute-force implementation, maximum difference $2\times10^{-12}$). They use only earlier events. The first event of a catalogue is background by definition.
+
+\section{Validation on held-out catalogues}
+Held-out set: 100 catalogues, 88\,726 events, 58.0\,\% triggered. Training and test catalogues are disjoint; the hyper-parameter search is grouped by catalogue; training accuracy is 0.956, so overfitting is modest.
+\begin{table}[H]\centering\begin{tabular}{lcccc}\toprule Method & Accuracy & Balanced & F1 & Per-catalogue range\\\midrule
+Random Forest & 0.891 & 0.895 & 0.903 & 0.855--0.917\\
+ETAS stochastic & 0.864 & 0.862 & 0.882 & 0.836--0.893\\
+NND threshold & 0.803 & 0.828 & 0.798 & 0.630--0.880\\\bottomrule\end{tabular}\caption{Held-out synthetic catalogues. Majority-class baseline 0.580. The stochastic method uses the true generating parameters, which favours it. Random thinning adds label noise; the deterministic rule $\varphi\ge0.5$ is compared in Table~\ref{tab:q4}.}\end{table}
+
+\section{Real catalogue}
+All methods classify the same 854 events ($M\ge4.15$).
+\begin{table}[H]\centering\begin{tabular}{lccc}\toprule Method & Background & Triggered & Poisson tests (KS / Brown--Zhao $p$)\\\midrule
+Random Forest & 404 (47.3\,\%) & 450 & 0.101 / 0.850\\
+NND threshold & 500 (58.5\,\%) & 354 & 0.009 (rejected) / 0.604\\
+ETAS stochastic & 388 (45.4\,\%) & 466 & 0.552 / 0.756\\\bottomrule\end{tabular}\end{table}
+Pairwise agreement: RF--SD 89.7\,\% ($\kappa=0.79$; 89.5\,\% expected over all thinning draws), RF--NND 88.3\,\% (0.77), NND--SD 84.5\,\% (0.70). The RF--SD agreement is not independent evidence, since the forest is trained on the ETAS model that stochastic declustering uses. Passing a Poisson test is necessary, not sufficient.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figure_03_background_aftershock_separation.png}\caption{Separation of background and triggered events by the three methods.}\end{figure}
+
+\section{Sensitivity}
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}\begin{tabular}{lcccccc}\toprule Case & Events & $n$ & Accuracy & RF bg & On main model\\\midrule
+Baseline & 854 & 0.970 & 0.891 & 47.3\,\% & --\\
+Seeds 1, 2, 3 & 854 & 0.970 & 0.890--0.891 & 46.5--47.1\,\% & --\\
+Mc $=4.4$ & 583 & 0.919 & 0.905 & 49.1\,\% & --\\
+Bandwidth 15\,km & 854 & 0.773 & 0.891 & 50.7\,\% & 0.886\\
+Bandwidth 60\,km & 854 & 0.970 & 0.908 & 42.6\,\% & 0.899\\
+Uncapped $n$ & 854 & 1.833 & 0.877 & 45.2\,\% & 0.873\\\bottomrule\end{tabular}\caption{Each case refits ETAS, resimulates and retrains. ``On main model'': the baseline forest applied to that case's test catalogues.}\label{tab:sens}\end{table}
+Accuracy is stable (0.88--0.91) and the baseline forest loses at most 0.9 points on the other generators. The real background share changes more, because it depends on the background bandwidth.
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figure_09_statistical_validation.png}\caption{Poisson tests of the background catalogues.}\end{figure}
+
+\section{Test on other ETAS generators}
+The accuracies above are measured on catalogues from the same model that trained the forest. To test the forest on different data, we applied it without retraining to 50 new catalogues from each of 14 generators that differ from the fitted model in one ingredient: the branching ratio ($n=0.5, 0.7, 0.85$), Omori $p$ (1.2, 1.4) or $c$ (0.1\,d), the productivity exponent $\alpha$ (1.0, 2.0 with $n$ fixed), the spatial scale $D$ (5, 20\,km), the background (uniform, 15 and 60\,km KDE), and one stress case far more clustered than the data ($p=1.2$ at $n=0.97$, 11\,\% background). When $p$ or $c$ is changed, $A$ is rescaled to keep the within-window branching ratio (0.61), the quantity the data constrain; otherwise $p=1.4$ would be nearly critical. $\mu$ is rescaled so the median catalogue size matches the baseline (861 events). ETAS uses the original fitted parameters, and the NND threshold is estimated for each catalogue. A control scenario (fitted model, new seeds) reproduces the baseline accuracies within sampling error (RF 0.889 vs 0.891). The code is in \texttt{experiments/}.
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{lcccc}\toprule
+& Random Forest & ETAS, $\varphi\ge0.5$ rule & ETAS, random thinning & NND threshold\\\midrule
+Balanced accuracy, control & 0.892 & 0.904 & 0.858 & 0.822\\
+Balanced accuracy, 14 scenarios & 0.847--0.957 & 0.860--0.961 & 0.815--0.922 & 0.770--0.967\\
+Background-share bias, control (points) & $+4.2$ & $+3.3$ & $+1.0$ & $+18.5$\\
+Background-share bias, 14 scenarios & $-2.0$ to $+9.2$ & $-2.0$ to $+7.8$ & $-7.9$ to $+4.6$ & $+1.6$ to $+27.6$\\\bottomrule
+\end{tabular}\caption{The forest and the other methods on the 14 other generators and the control (50 catalogues each). Bias is predicted minus true background share, averaged over catalogues.}\label{tab:q4}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figure_11_misspecification.png}\caption{Balanced accuracy and background-share bias for each generator. Bars: $\pm1$ SD across catalogues, the spread expected for a single catalogue such as ours.}\label{fig:q4}\end{figure}
+
+The balanced accuracy of the forest stays between 0.85 and 0.96. The worst case is a spatial kernel twice as wide ($D=20$\,km), where every method loses accuracy. However, the forest does not beat ETAS when both use a fixed cut-off. Labelling an event as background when $\varphi\ge0.5$ is more accurate than the forest in all 15 scenarios, by 0.1--1.8 points of balanced accuracy, and the two agree on 93.7--97.8\,\% of events. The difference in Section~6 (0.891 vs 0.864) came from comparing the forest with random thinning, which adds label noise. The forest is therefore a fast way to reproduce ETAS declustering, and it depends on the ETAS model it was trained on.
+
+The background share depends on how events are counted. With the correct model, a 0.5 cut-off overestimates it by 3--4 points, while summing probabilities is nearly unbiased (forest $+1.0$, ETAS $+0.9$ points). For the real catalogue the forest gives 404 events (47.3\,\%) with the cut-off and 376 (44.1\,\%) by summing; summing for ETAS gives 373 (43.7\,\%). When the true $n$ is 0.5, the forest's probability sum underestimates the background share by 8.6 points, close to ETAS (7.7). The error with the cut-off is smaller there ($-1.6$) only because the two effects partly cancel. NND overestimates the background share in every scenario, by up to 28 points.
+
+\section{Limitations}
+(i) Accuracy is self-consistency under the fitted ETAS model; no independent labels exist. (ii) The background is a fixed KDE, not the paper's iterative estimate, and its bandwidth changes the real background share by about 8 points. (iii) The asymptotic branching ratio is unidentified. (iv) Mc is uncertain between 4.2 and 4.4 or higher. (v) A single train/test split per scenario; seed variation is small (0.001). (vi) Fractal dimension and NND threshold come from the catalogue being declustered.
+
+\section{Code}
+\texttt{python main.py} (option 12) runs all steps from the raw CSV, and \texttt{verify.py} recomputes the main numbers with separate code. Package versions are in \texttt{requirements-lock.txt}.
+
+\section{Conclusion}
+On the real catalogue a supervised forest, ETAS stochastic declustering and threshold NND label about 43--59\,\% of events as background, depending on method and background smoothing. In the simulated setting the forest is more accurate than random thinning and threshold NND (0.891 vs.\ 0.864 and 0.803), but a deterministic ETAS rule with the same parameters is as accurate (Table~\ref{tab:q4}); the forest reproduces ETAS declustering, with a balanced accuracy of 0.85--0.96 on 14 other generators. The background share is best estimated by summing probabilities (44.1\,\% for the forest).
+
+\begin{thebibliography}{9}
+\bibitem{sk} Shcherbakov, R. and Kothari, S. (2025). Earthquake declustering using supervised machine learning. \emph{BSSA}, 115(4), 1627. doi:10.1785/0120250004.
+\bibitem{bp} Baiesi, M. and Paczuski, M. (2004). Scale-free networks of earthquakes and aftershocks. \emph{Phys. Rev. E}, 69, 066106.
+\bibitem{zb} Zaliapin, I. and Ben-Zion, Y. (2020). Earthquake declustering using the nearest-neighbour approach in space-time-magnitude domain. \emph{JGR Solid Earth}, 125, e2018JB017120.
+\bibitem{zh} Zhuang, J., Ogata, Y. and Vere-Jones, D. (2002). Stochastic declustering of space-time earthquake occurrences. \emph{JASA}, 97, 369--380.
+\bibitem{ww} Wiemer, S. and Wyss, M. (2000). Minimum magnitude of completeness in earthquake catalogs. \emph{BSSA}, 90, 859--869.
+\bibitem{ak} Aki, K. (1965). Maximum likelihood estimate of $b$ in the formula $\log N=a-bM$ and its confidence limits. \emph{Bull. Earthquake Res. Inst.}, 43, 237--239.
+\bibitem{sb} Shi, Y. and Bolt, B. A. (1982). The standard error of the magnitude-frequency $b$ value. \emph{BSSA}, 72, 1677--1687.
+\bibitem{bz} Brown, T. J. and Zhao, L. (2002). A test for independence of a marked point process. Technical report, University of California, Berkeley.
+\bibitem{ls} Luen, B. and Stark, P. B. (2012). Poisson tests of declustered catalogues. \emph{Geophys. J. Int.}, 189, 691--700.
+\end{thebibliography}
+\end{document}
